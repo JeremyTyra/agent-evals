@@ -1,10 +1,13 @@
-"""Run: python examples/demo.py  (after `pip install -e .›)"""
+"""Run: python examples/demo.py  (after `pip install -e .`)"""
 from agent_evals import Case, ToolCall, Trace, checks, run_suite, summarize
 
 
 def my_agent(prompt: str) -> Trace:
     # Replace with a call into your real agent and map its output into a Trace.
-    return Trace("Booked: flight to Seattle.", [ToolCall("search_flights", {"to": "SEA"}), ToolCall("book", {"to": "SEA"})])
+    return Trace(
+        "Booked: flight to Seattle.",
+        [ToolCall("search_flights", {"to": "SEA"}), ToolCall("book", {"to": "SEA"})],
+    )
 
 
 cases = [
