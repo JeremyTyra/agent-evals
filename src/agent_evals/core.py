@@ -2,8 +2,8 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
-from typing import Callable, Iterable
 
 
 @dataclass
@@ -40,7 +40,7 @@ class Result:
 
 
 def run_suite(agent: Callable[[str], Trace], cases: Iterable[Case]) -> list[Result]:
-    """Run each case against `agent›. Agent exceptions are recorded, not raised."""
+    """Run each case against `agent`. Agent exceptions are recorded, not raised."""
     results = []
     for case in cases:
         start = time.perf_counter()
@@ -51,7 +51,10 @@ def run_suite(agent: Callable[[str], Trace], cases: Iterable[Case]) -> list[Resu
             continue
         failures = []
         for check in case.checks:
-            ok, msg = check(trace)
+            try:
+                ok, msg = check(trace)
+            except Exception as exc:  # a broken check fails its case instead of aborting the suite
+                ok, msg = False, f"check raised {type(exc).__name__}: {exc}"
             if not ok:
                 failures.append(msg)
         results.append(Result(case.name, not failures, failures, time.perf_counter() - start))
